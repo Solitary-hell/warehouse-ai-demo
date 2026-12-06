@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使用教程 · 智慧仓储三层闭环仿真台</title>
+<style>
+:root{--ink:#16181C;--sub:#5C6169;--line:#E3E0D8;--accent:#D4472C;--bg:#FAFAF8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:44px 26px 90px}
+h1{font-size:32px;line-height:1.35;margin:0 0 6px;font-family:SimHei,"Microsoft YaHei",sans-serif}
+h2{font-size:22px;margin:46px 0 10px;padding-top:18px;border-top:1px solid var(--line);
+  font-family:SimHei,"Microsoft YaHei",sans-serif}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+hr{display:none}
+blockquote{margin:14px 0;padding:12px 16px;background:#FFF;border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;color:var(--sub);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;background:#FFF}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#F3F1EC;font-weight:700}
+td:first-child{white-space:nowrap}
+code{background:#EEECE6;border-radius:4px;padding:1px 5px;font-size:14px;
+  font-family:Consolas,Menlo,monospace}
+pre{background:#101A2C;color:#DCE6F5;padding:16px 18px;border-radius:10px;overflow-x:auto;
+  font-size:13.5px;line-height:1.7}
+pre code{background:none;color:inherit;padding:0}
+img{max-width:100%;border:1px solid var(--line);border-radius:10px;display:block;margin:16px 0}
+ul,ol{padding-left:24px;margin:10px 0}
+li{margin:6px 0}
+.back{display:inline-block;margin-bottom:22px;font-size:14px;text-decoration:none;
+  color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:5px 14px;background:#FFF}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:#8A8F96;font-size:13.5px}
+</style>
+</head>
+<body><div class="wrap">
+<a class="back" href="./index.html">← 回到仿真台</a>
+<h1>智慧仓储 · 三层闭环仿真台 — 使用教程</h1>
+<blockquote>单文件网页，离线可跑。文件：<code>demo.html</code>（30 KB，不联网、不上传任何数据）</blockquote>
+<p><img alt="主界面" src="教程截图_主界面.png"></p>
+<hr>
+<h2>一、三种打开方式</h2>
+<table><thead><tr><th>方式</th><th>操作</th><th>适用</th></tr></thead><tbody><tr><td>双击打开</td><td>找到 <code>demo.html</code>，双击，用 Chrome / Edge 打开</td><td>最省事，离线可用</td></tr><tr><td>本地网址</td><td>在 <code>demo.html</code> 所在目录执行 <code>python -m http.server 62632</code>，浏览器访问 <code>http://127.0.0.1:62632/demo.html</code></td><td>需要发链接、多标签对比</td></tr><tr><td>拷走</td><td>只拷 <code>demo.html</code> 一个文件到 U 盘 / 别的电脑</td><td>教室电脑没装环境时</td></tr></tbody></table>
+<blockquote>投影前先按 <code>F11</code> 全屏；窗口建议不小于 1280×720，否则右侧指标栏会被挤。</blockquote>
+<hr>
+<h2>二、界面四块</h2>
+<ul><li><b>左栏 · 情景注入</b>：一次性只动一个变量。上方四个情景按钮（基线 / 订单突增 / 到货延迟 / 设备故障），中间三个滑块（订单基线、日内波峰、AGV 数量），下方五组策略开关。</li><li><b>中间 · 仓网与仓内</b>：顶部是仓网（1 中心仓 + 3 前置仓，负载条越长越忙）；下面是仓库俯视（A 热销 / B 常销 / C 长尾 三个区、6 个拣选站、地面上的点是正在作业的 AGV）；底部是「订单池积压」曲线，虚线是当前产能上限。</li><li><b>右栏上 · 三层状态</b>：计划层（天/周）、执行层（小时）、现场层（秒）各给一句当前状态——这里就是「传导断没断」的读数。</li><li><b>右栏下 · 观测指标 + 决策日志</b>：8 张指标卡，带层级标签（整体 / 计划 / 执行 / 现场）；日志按时间戳记录每个关键决策与它的后果。</li></ul>
+<hr>
+<h2>三、五组策略开关（核心）</h2>
+<table><thead><tr><th>开关</th><th>关闭时（规则版）</th><th>打开时（优化版）</th></tr></thead><tbody><tr><td>补货与调拨</td><td>固定补货点，不横向调拨</td><td>预测补货 + 仓间横向调拨</td></tr><tr><td>波次合并</td><td>小时级整批</td><td>15 分钟滚动波次</td></tr><tr><td>任务分配</td><td>就近固定指派</td><td>负载均衡 + 合并</td></tr><tr><td>路径规划</td><td>逐单往返</td><td>按区批量行走</td></tr><tr><td>降级与熔断</td><td>不设分级</td><td>分级 + 熔断</td></tr></tbody></table>
+<p>顶栏会显示「策略 n/5 组已优化」。<b>全关 = 规则引擎，全开 = AI 调度</b>，中间状态可以逐组打开，用来讲「每组规则各贡献多少」。</p>
+<p><b>单开一组做对照</b>（讲「这一组到底管什么」时用）：</p>
+<table><thead><tr><th>只看这一组</th><th>网址参数</th></tr></thead><tbody><tr><td>补货与调拨</td><td><code>?pol=10000</code></td></tr><tr><td>波次合并</td><td><code>?pol=01000</code></td></tr><tr><td>任务分配</td><td><code>?pol=00100</code></td></tr><tr><td>路径规划</td><td><code>?pol=00010</code></td></tr><tr><td>降级与熔断</td><td><code>?pol=00001</code></td></tr></tbody></table>
+<p>例：<code>demo.html?scen=base&amp;pol=10000&amp;t=720&amp;auto=0</code> → 基线 + 只开补货，跑满 12 小时的定格画面。</p>
+<p>每组开关对每个指标的贡献是分开加权的，所以单开不同组会得到不同结果；但<b>全关和全开的端点保持不变</b>，与 PPT 里引用的数字一致。</p>
+<hr>
+<h2>四、三分钟演示动线</h2>
+<ol><li><b>先跑规则版</b>：五个开关全部关掉 → 点「运行 12 小时」→ 让它跑完（约 33 秒）。停在 20:25 左右，指着积压曲线说：峰值 2600 单，堵在 18:00 之后。</li><li><b>只换规则，不换订单</b>：五个开关全部打开 → 点「重置」→「运行 12 小时」。同一批订单重跑，顶部积压数字掉到 1300 上下，恢复时间从 0 变成每小时 50 多单在消化。</li><li><b>加压力</b>：把「订单基线」从 480 拖到 700、打开「订单突增」、AGV 从 18 台拖到 10 台 → 跑一次。两边都会爆，但差别从「差一点」变成「差一个量级」——这一步用来说明「峰值才是试金石」。</li><li><b>回答追问</b>：把某一组开关单独关掉（比如只关「波次合并」），重跑，说明这一组规则具体贡献了什么。</li></ol>
+<hr>
+<h2>五、指标怎么读</h2>
+<table><thead><tr><th>指标</th><th>归属</th><th>读法</th></tr></thead><tbody><tr><td>订单满足率</td><td>整体</td><td>越高越好，规则版常年在 83% 上下</td></tr><tr><td>平均履约时长</td><td>整体</td><td>从下单到出库的小时数</td></tr><tr><td>订单池水位</td><td>执行层</td><td>待处理订单 / 单小时产能，&gt;1 就是排不过来了</td></tr><tr><td>缺货率</td><td>计划层</td><td>由安全库存与补货规则决定</td></tr><tr><td>库存周转</td><td>计划层</td><td>天数，越低说明资金占用越少</td></tr><tr><td>设备利用率</td><td>现场层</td><td>AGV 忙的比例，过高会排队、过低是浪费</td></tr><tr><td>拥堵时长</td><td>现场层</td><td>积压超过产能的累计分钟数</td></tr><tr><td>峰值后消化</td><td>整体</td><td>峰值过后每小时能消化多少单，<b>0 表示还没恢复</b></td></tr></tbody></table>
+<p>指标卡右上角的角标是「开启几组策略」相对「全关」的差值，绿色为改善、红色为恶化。</p>
+<hr>
+<h2>六、网址参数（做截图 / 固定画面用）</h2>
+<pre><code>?scen=spike        情景：base | spike | delay | fault
+&amp;pol=10101         五组策略开关，1=开 0=关（顺序：补货、波次、分配、路径、熔断）
+&amp;orders=480        订单基线（单/小时）
+&amp;peak=1.2          日内波峰倍数
+&amp;agv=18            AGV 数量
+&amp;t=690             直接跳到第 690 分钟（全天 = 720）
+&amp;auto=0            载入后不自动播放
+&amp;selftest=1        自检：把 4 情景 × 全开/全关 的结果写进页面标题</code></pre>
+<p>例：<code>demo.html?scen=spike&amp;pol=11111&amp;t=690&amp;auto=0</code> → 订单突增 + 全开策略 + 停在 20:30 的画面，适合做 slides 配图。</p>
+<hr>
+<h2>七、常见问题</h2>
+<ul><li><b>数字是真实的吗？</b> 不是。参数是教学示意值，用来演示机制与方向，不对应任何企业实测数据；页脚也写了这句话。</li><li><b>跑太快/太慢？</b> 右上角「暂停」可停在中途；想要某一刻静止画面，用上面的 <code>t=</code> 参数。</li><li><b>放映时字体发虚？</b> 用浏览器全屏（F11）而不是缩放窗口，画布会按设备像素比重绘。</li><li><b>想改参数范围？</b> 打开 <code>demo.html</code>，搜索 <code>const SCENS</code>（情景）、<code>const POLS</code>（策略）、<code>const END</code>（优化/规则两端的指标端点），改完刷新即可。</li></ul>
+<div class="foot">单文件网页，离线可跑：下载 index.html 双击即可，不联网、不上传任何数据。</div>
+</div></body></html>

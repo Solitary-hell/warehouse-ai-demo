@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="智慧仓储三层闭环仿真台：同一批订单，对比规则引擎与 AI 调度下计划层、执行层、现场层的联动与断点。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="智慧仓储 · 三层闭环仿真台">
+<meta property="og:description" content="同一批订单，五组策略开关，看规则引擎与 AI 调度的差别。">
+
+<title>智慧仓储 · 三层闭环仿真台</title>
+<style>
+  :root{
+    --bg:#0A1020; --panel:#101A2C; --panel2:#0D1626; --line:#1E2C44;
+    --ink:#E6EDF8; --sub:#8FA3C0; --teal:#2DD4BF; --amber:#F59E0B; --red:#F87171;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;overflow:hidden}
+  .app{display:grid;grid-template-rows:58px 1fr;height:100vh}
+  header{display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#2DD4BF,#3B82F6);display:grid;place-items:center;font-weight:700;font-size:13px;color:#06121F}
+  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.5px}
+  .flow{color:var(--sub);font-size:12px;margin-left:6px}
+  .spacer{flex:1}
+  .chip{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#0B1424}
+  .chip b{color:var(--teal)}
+  button.ghost{background:#16233A;border:1px solid var(--line);color:var(--ink);padding:9px 14px;border-radius:8px;font:600 13px/1 inherit;cursor:pointer}
+  button.ghost:hover{border-color:#2c3f5e}
+  main{display:grid;grid-template-columns:286px 1fr 328px;min-height:0}
+  .col{padding:14px;overflow:auto}
+  .col.l{border-right:1px solid var(--line)}
+  .col.r{border-left:1px solid var(--line)}
+  .sec{font-size:11px;letter-spacing:1.5px;color:#5C6F8C;margin:2px 0 8px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px}
+  .row b{font-size:13px;font-weight:600}
+  .row span{color:var(--teal);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--teal)}
+  .scen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .scen button{background:#101B2E;border:1px solid var(--line);color:var(--sub);border-radius:9px;padding:7px 8px;font:600 11.5px/1.3 inherit;cursor:pointer;text-align:left}
+  .scen button small{display:block;font-weight:400;font-size:10px;color:#5C6F8C;margin-top:3px}
+  .scen button.on{background:#0F3B36;border-color:var(--teal);color:var(--teal)}
+  .scen button.on small{color:#4FA79B}
+  .pol{display:flex;align-items:center;gap:8px;background:#101B2E;border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-top:6px;cursor:pointer}
+  .pol .txt{flex:1;min-width:0}
+  .pol .txt b{display:block;font-size:12px;font-weight:600;color:#C9D6EA}
+  .pol .txt small{font-size:10px;color:#5C6F8C}
+  .pol.on .txt small{color:#4FA79B}
+  .switch{width:34px;height:19px;border-radius:10px;background:#22334E;position:relative;transition:.2s;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:7px;background:#8FA3C0;transition:.2s}
+  .pol.on .switch{background:var(--teal)}
+  .pol.on .switch::after{left:18px;background:#062018}
+  .spec{margin-top:16px;font-size:12px;color:var(--sub)}
+  .spec div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed #16243A}
+  .spec b{color:#C9D6EA;font-weight:600;text-align:right}
+  canvas{display:block;width:100%;height:100%}
+  .stage{position:relative;min-width:0;background:var(--panel2)}
+  .layers{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .layer{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:8px 10px;border-top:1px solid #16243A;font-size:11px;align-items:center}
+  .layer:first-child{border-top:0}
+  .layer .n{color:#C9D6EA;font-weight:600}
+  .layer .n small{display:block;color:#5C6F8C;font-weight:400;font-size:10px}
+  .layer .s{color:var(--sub);line-height:1.45}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+  .kpi .k{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:11px;color:var(--sub);min-width:0}
+  .kpi .k>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .v{font-size:19px;font-weight:700;margin-top:5px}
+  .kpi .v small{font-size:11px;color:var(--sub);font-weight:400;margin-left:2px}
+  .lay{font-size:9px;color:#4C5F7C;border:1px solid #1E2C44;border-radius:4px;padding:0 4px;margin-left:4px;flex:0 0 auto}
+  .delta{font-size:10px;padding:1px 5px;border-radius:5px;background:#12283A;color:var(--teal);white-space:nowrap;flex:0 0 auto}
+  .delta.bad{background:#2A1620;color:var(--red)}
+  .log{margin-top:14px}
+  .log .item{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:7px 0;border-top:1px dashed #16243A;font-size:12px}
+  .log .t{color:#5C6F8C}
+  .log .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:#123A34;color:var(--teal);margin-right:6px}
+  .log .tag.warn{background:#3A2A12;color:var(--amber)}
+  .note{color:#4C5F7C;font-size:11px;margin-top:14px;line-height:1.65}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">AI</div>
+    <h1>智慧仓储 · 三层闭环仿真台</h1>
+    <span class="flow">零售订单流 / 生产到货流 → 接入层 → 仓内状态 → 策略层 → 观测输出</span>
+    <div class="spacer"></div>
+    <a class="chip" href="./使用教程.html" style="text-decoration:none">使用教程</a>
+    
+    <div class="chip">策略 <b id="polCount">5/5</b> 组已优化</div>
+    <button class="ghost" id="playBtn">▶ 运行 12 小时</button>
+    <button class="ghost" id="resetBtn">重置</button>
+  </header>
+
+  <main>
+    <aside class="col l">
+      <div class="sec">情景注入（一次只动一个变量）</div>
+      <div class="scen" id="scenBox"></div>
+
+      <div class="sec" style="margin-top:18px">外部输入</div>
+      <div class="row"><b>订单基线</b><span id="vOrders">480 单/时</span></div>
+      <input type="range" id="orders" min="150" max="800" step="10" value="480">
+      <div class="row"><b>日内波峰</b><span id="vPeak">1.2 倍</span></div>
+      <input type="range" id="peak" min="0.6" max="2" step="0.1" value="1.2">
+      <div class="row"><b>AGV 数量</b><span id="vAgv">18 台</span></div>
+      <input type="range" id="agv" min="6" max="40" step="1" value="18">
+
+      <div class="sec" style="margin-top:18px">策略层（五组可单独替换）</div>
+      <div id="polBox"></div>
+
+      <div class="sec" style="margin-top:18px">本刻系统参数</div>
+      <div class="spec" id="spec"></div>
+
+      <div class="note" id="howto">
+        怎么讲：<br>
+        1. 先「全部关掉」跑一遍，看订单池怎么堆、堵在哪一层；<br>
+        2. 逐组打开策略，同一批订单重跑，看指标一格一格往回退；<br>
+        3. 换情景（突增 / 延迟 / 故障），看三层传导会不会断。<br><br>
+        参数为教学示意值，非企业实测；数字只比方向，不比幅度。
+      </div>
+    </aside>
+
+    <section class="stage"><canvas id="cv"></canvas></section>
+
+    <aside class="col r">
+      <div class="sec">三层状态</div>
+      <div class="layers" id="layers"></div>
+      <div class="sec" style="margin-top:14px">观测指标</div>
+      <div class="kpis" id="kpis"></div>
+      <div class="log">
+        <div class="sec">决策日志</div>
+        <div id="logList"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+const CFG = { WS: 22, HOURS: 12, BUCKET: 5, N: 144 };
+const K_EXP = 2.22;
+/* 端点取值：五组策略全关 / 全开，取自公开案例量级，已与报告口径对齐 */
+const END = {
+  cap:     [674, 793],   // 每小时基准产能（单/小时）
+  transit: [10.15, 6.45],// 干线 + 装车固定时长（小时）
+  idle:    [46, 23],     // AGV 空驶率（%）
+  stock:   [3.2, 0.6],   // 缺货率（%）
+  turn:    [9.4, 6.9],   // 库存周转（天）
+};
+
+const POLS = [
+  { k:'replenish', name:'补货与调拨', rule:'固定补货点',        ai:'预测补货 + 横向调拨' },
+  { k:'wave',      name:'波次合并',   rule:'小时整批',          ai:'15 分钟滚动' },
+  { k:'assign',    name:'任务分配',   rule:'就近固定',          ai:'负载均衡 + 合并' },
+  { k:'route',     name:'路径规划',   rule:'逐单往返',          ai:'按区批量' },
+  { k:'guard',     name:'降级与熔断', rule:'不设降级',          ai:'分级 + 熔断' },
+];
+
+const SCENS = [
+  { k:'base',  name:'基线',      sub:'没有外部冲击' },
+  { k:'spike', name:'订单突增',  sub:'30 分钟涨到 3 倍，持续 4 小时' },
+  { k:'delay', name:'到货延迟',  sub:'生产端整体推迟 48 小时' },
+  { k:'fault', name:'设备故障',  sub:'20% 机器人离线 30 分钟' },
+];
+
+const state = {
+  scen: 'base', orders: 480, peak: 1.2, agv: 18,
+  pol: { replenish:true, wave:true, assign:true, route:true, guard:true },
+  simMin: 0, playing: false, res: null, ai: true,
+};
+
+const lerp = (a,b,t) => a + (b-a)*t;
+/* 五组开关对每个指标的贡献权重（每行合计 = 1，保证全关=0、全开=1 的端点不变） */
+const PW = {
+  cap:     { replenish:0.50, wave:0.15, assign:0.20, route:0.10, guard:0.05 },
+  g:       { replenish:0.10, wave:0.35, assign:0.20, route:0.25, guard:0.10 },
+  transit: { replenish:0.15, wave:0.30, assign:0.20, route:0.25, guard:0.10 },
+  stock:   { replenish:0.60, wave:0.05, assign:0.05, route:0.05, guard:0.25 },
+  turn:    { replenish:0.60, wave:0.05, assign:0.05, route:0.05, guard:0.25 },
+  idle:    { replenish:0.10, wave:0.05, assign:0.35, route:0.35, guard:0.15 },
+};
+function wl(pol, key){ let t = 0; for (const p of POLS) if (pol[p.k]) t += PW[key][p.k]; return t; }
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+
+function level(pol){ let n = 0; for (const p of POLS) if (pol[p.k]) n++; return n / POLS.length; }
+
+/* ---------- 需求形状与情景 ---------- */
+function shape(h, peak){
+  const g1 = Math.exp(-((h-11.6)**2)/(2*1.55**2));
+  const g2 = Math.exp(-((h-19.4)**2)/(2*1.95**2));
+  return 0.55 + peak*(1.05*g1 + 1.22*g2);
+}
+function scenDemand(scen, h){
+  if (scen !== 'spike') return 1;
+  if (h < 14) return 1;
+  if (h < 14.5) return 1 + 4*(h-14);
+  if (h < 18) return 3;
+  if (h < 18.5) return 3 - 4*(h-18);
+  return 1;
+}
+function scenCap(scen, h){
+  if (scen === 'delay') return h < 9.5 ? 0.86 : (h < 15 ? 0.93 : 1);
+  if (scen === 'fault') return (h >= 19 && h < 19.5) ? 0.78 : 1;
+  return 1;
+}
+
+/* ---------- 仿真 ---------- */
+function simulate(cfg){
+  const N = CFG.N;
+  const raw = [];
+  for (let i = 0; i < N; i++) raw.push(Math.pow(shape(9 + i*CFG.BUCKET/60, cfg.peak), K_EXP));
+  const mean = raw.reduce((a,b)=>a+b, 0) / N;
+
+  const agvFactor = clamp(0.5 + 0.55*cfg.agv/Math.max(6, cfg.orders/25), 0.55, 1.10);
+  const capHour0 = lerp(END.cap[0], END.cap[1], wl(cfg.pol,'cap')) * agvFactor;
+  const capBucket0 = capHour0 * CFG.BUCKET / 60;
+  const g = lerp(0.2, 0.05, wl(cfg.pol,'g'));
+
+  const bks = [];
+  let backlog = 0, peakB = 0, peakIdx = 0, totalDemand = 0;
+  for (let i = 0; i < N; i++){
+    const h = 9 + i*CFG.BUCKET/60;
+    const demand = cfg.orders * CFG.BUCKET/60 * (raw[i]/mean) * scenDemand(cfg.scen, h);
+    const pen = Math.max(0.45, 1 - g*backlog/600);
+    const capB = capBucket0 * pen * scenCap(cfg.scen, h);
+    backlog = Math.max(0, backlog + demand - capB);
+    totalDemand += demand;
+    if (backlog > peakB){ peakB = backlog; peakIdx = i; }
+    bks.push({ t: i*CFG.BUCKET, h, backlog, demand, cap: capB });
+  }
+
+  let jam = 0;
+  for (const b of bks) if (b.cap > 0 && b.backlog > b.cap*2.5) jam += CFG.BUCKET;
+  /* 峰值之后每小时能消化掉多少积压：负值说明还在继续堆 */
+  const tailHours = Math.max(0.5, ((N - 1 - peakIdx) * CFG.BUCKET) / 60);
+  const relief = (peakB - bks[N - 1].backlog) / tailHours;
+
+  const avgB = bks.reduce((a,b)=>a+b.backlog, 0) / N;
+  const avgCapHour = (bks.reduce((a,b)=>a+b.cap, 0) / N) * (60/CFG.BUCKET);
+  const rho = peakB / Math.max(1e-6, capBucket0);
+  const transit = lerp(END.transit[0], END.transit[1], wl(cfg.pol,'transit')) + (cfg.scen === 'delay' ? 0.9 : 0);
+  const wait = avgB / Math.max(1, avgCapHour);
+  const fulfill = transit + wait;
+
+  const scenStock = cfg.scen === 'delay' ? 1.5 : cfg.scen === 'fault' ? 0.4 : cfg.scen === 'spike' ? 0.3 : 0;
+  const onTime = clamp(100 - Math.max(0, rho - 2.5)*0.97 - scenStock*0.5, 40, 99.9);
+  const stock = clamp(lerp(END.stock[0], END.stock[1], wl(cfg.pol,'stock')) + Math.max(0, rho-3)*0.05 + scenStock, 0.2, 20);
+  const turnover = clamp(lerp(END.turn[0], END.turn[1], wl(cfg.pol,'turn')) + stock*0.5, 3, 40);
+  const util = clamp(100 - lerp(END.idle[0], END.idle[1], wl(cfg.pol,'idle')) - (cfg.scen === 'fault' ? 6 : 0), 30, 99);
+  const pool = avgB / Math.max(1, avgCapHour);
+
+  return {
+    total: Math.round(totalDemand), bks, peakB, peakIdx,
+    k: {
+      onTime: +onTime.toFixed(1), pool: +pool.toFixed(2), stock: +stock.toFixed(1),
+      turnover: +turnover.toFixed(1), util: Math.round(util), jam: Math.round(jam),
+      relief: Math.round(relief), fulfill: +fulfill.toFixed(1),
+      peakB: Math.round(peakB), cap: Math.round(capHour0),
+    },
+  };
+}
+
+function nonePol(){ const p = {}; for (const x of POLS) p[x.k] = false; return p; }
+
+/* ---------- 指标 ---------- */
+const KPI_DEFS = [
+  { key:'onTime',   label:'订单满足率', unit:'%',  su:'pt', lay:'整体', better: 1, fmt:v=>v.toFixed(1) },
+  { key:'fulfill',  label:'平均履约时长', unit:'小时', su:'h', lay:'整体', better:-1, fmt:v=>v.toFixed(1) },
+  { key:'pool',     label:'订单池水位', unit:'×',  su:'',   lay:'执行', better:-1, fmt:v=>v.toFixed(2) },
+  { key:'stock',    label:'缺货率',     unit:'%',  su:'pt', lay:'计划', better:-1, fmt:v=>v.toFixed(1) },
+  { key:'turnover', label:'库存周转',   unit:'天', su:'天', lay:'计划', better:-1, fmt:v=>v.toFixed(1) },
+  { key:'util',     label:'设备利用率', unit:'%',  su:'pt', lay:'现场', better: 1, fmt:v=>v.toFixed(0) },
+  { key:'jam',      label:'拥堵时长',   unit:'分', su:'分', lay:'现场', better:-1, fmt:v=>v.toFixed(0) },
+  { key:'relief',   label:'峰值后消化', unit:'单/时', su:'', lay:'整体', better: 1, fmt:v=>v.toFixed(0) },
+];
+
+function renderKPI(){
+  const r = state.res; if (!r) return;
+  const base = simulate({ scen: state.scen, orders: state.orders, peak: state.peak, agv: state.agv, pol: nonePol() });
+  const box = document.getElementById('kpis');
+  box.innerHTML = KPI_DEFS.map(d => {
+    const v = r.k[d.key], bv = base.k[d.key];
+    const diff = v - bv;
+    const good = d.better > 0 ? diff > 0 : diff < 0;
+    const show = Math.abs(diff) >= (d.key === 'pool' ? 0.01 : 0.5);
+    const sign = diff > 0 ? '+' : '−';
+    const chip = show ? `<span class="delta ${good ? '' : 'bad'}">${sign}${Math.abs(diff).toFixed(d.key === 'pool' ? 2 : 0)}${d.su}</span>` : '';
+    return `<div class="kpi">
+      <div class="k"><span>${d.label}</span>${chip}</div>
+      <div class="v">${d.fmt(v)}<small>${d.unit}</small><span class="lay">${d.lay}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderLayers(){
+  const r = state.res;
+  const dot = (ok) => `<span style="color:${ok ? '#2DD4BF' : '#F59E0B'}">●</span>`;
+  const rows = r ? [
+    ['计划层','天 / 周', r.k.stock <= 1.5 && r.k.turnover <= 8.5
+        ? '补货点与安全库存对齐，库存换的是服务水平'
+        : (r.k.stock > 2.5 ? '缺货信号没回流：库存越加越高，缺货没降' : '补货滞后，被安全库存兜着')],
+    ['执行层','小时', r.k.pool <= 0.6
+        ? '波次按 15 分钟滚动，订单池平稳'
+        : '订单池水位偏高，先堵在拣选工位'],
+    ['现场层','秒', r.k.jam <= 45
+        ? '任务分配均衡，通道没有持续拥堵'
+        : `通道累计拥堵 ${r.k.jam} 分钟，任务在恢复后集中释放`],
+  ] : [];
+  document.getElementById('layers').innerHTML = rows.map(([n, s, txt]) => `
+    <div class="layer"><div class="n">${n}<small>${s}</small></div>
+    <div class="s">${dot(r && !/没回流|偏|拥堵/.test(txt))} ${txt}</div></div>`).join('');
+}
+
+function renderSpec(){
+  const r = state.res;
+  const n = POLS.filter(p => state.pol[p.k]).length;
+  const rows = [
+    ['策略组合', `${n}/5 组优化`],
+    ['情景', SCENS.find(s => s.k === state.scen).name],
+    ['基准产能', r ? `${r.k.cap} 单/小时` : '—'],
+    ['平均履约', r ? `${r.k.fulfill} 小时` : '—'],
+    ['补货口径', state.pol.replenish ? '预测补货 · 调拨' : '固定补货点'],
+    ['波次口径', state.pol.wave ? '15 分钟滚动' : '小时整批'],
+  ];
+  document.getElementById('spec').innerHTML = rows.map(([a,b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+}
+
+function logFor(){
+  const n = POLS.filter(p => state.pol[p.k]).length, hi = n >= 3, sc = state.scen;
+  const first = sc === 'spike'
+    ? '零售订单流在 30 分钟内涨到 3 倍：接入层先拦住重复推送与缺字段，再对齐时钟。'
+    : sc === 'delay'
+    ? '生产端到货整体推迟 48 小时：到货流推迟后，缺货会先出现在周转最快的少数 SKU。'
+    : sc === 'fault'
+    ? '运行中 20% 机器人离线 30 分钟：一级异常自动熔断该区域任务，二级交班组长。'
+    : '两类输入同时进入：零售订单流与生产到货流，时间戳对齐到同一时钟。';
+  const pa = state.pol.assign, pr = state.pol.route, pg = state.pol.guard, pw = state.pol.wave, pp = state.pol.replenish;
+  const field = (pa && pr) ? '现场层任务合并 + 按区批量：空驶率下降，通道拥堵可控。'
+    : pa ? '现场层只做了任务合并（负载均衡）：机器人不再同时挤一个巷道。'
+    : pr ? '现场层只改了路径（按区批量）：单均行走变短，但派活仍按「谁最近」。'
+    : '现场层固定环线，只按「谁最近」派活，返程空车多。';
+  const relief = state.res ? state.res.k.relief : 0;
+  return [
+    ['09:06','接入', first],
+    ['10:10','计划', pp ? '计划层重算安全库存与补货点：先减 σ，再缩提前期，最后才用库存兜底。' : '计划层沿用固定补货点，横向调拨要人工发起。'],
+    ['14:00','执行', pw ? '执行层把小时波次改成 15 分钟滚动：先到先出，合批率下降、单均成本上升。' : '执行层按小时整批：订单池水位一上来，工位先排队。'],
+    ['15:30','现场', field],
+    ['16:00','异常', pg ? '故障落在二级：系统给建议，班组长拍板接管，不停线。' : '设备离线后只做任务重排，没有降级，积压集中释放。'],
+    ['20:30','复盘', relief >= 5 ? '峰值后每小时能消化 ' + relief + ' 单积压；缺货率的锅要看计划层口径。' : '峰值后积压几乎不再下降：瓶颈在波次与补货，不在设备。'],
+  ];
+}
+
+function renderLog(){
+  const list = logFor();
+  const upto = Math.min(list.length, Math.max(1, Math.ceil((state.simMin / 720) * list.length)));
+  document.getElementById('logList').innerHTML = list.slice(0, upto).map(([t, tag, txt]) => `
+    <div class="item"><div class="t">${t}</div>
+      <div><span class="tag ${/没回流|堵|积压/.test(txt) ? 'warn' : ''}">${tag}</span>${txt}</div></div>`).join('');
+}
+
+/* ---------- 画布 ---------- */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const NET_H = 88, CHART_H = 108;
+
+function fit(){
+  const r = cv.parentElement.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(320, r.width); H = Math.max(320, r.height);
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+function txt(s, x, y, size, color, align = 'left', weight = 400){
+  ctx.fillStyle = color; ctx.font = `${weight} ${size}px "Microsoft YaHei",system-ui`;
+  ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y);
+}
+
+function drawNetwork(y, h){
+  const nodes = [
+    { x: 0.17, name: '中心仓 · 上海', w: 1 },
+    { x: 0.44, name: '华南 FDC', w: 0.5 },
+    { x: 0.68, name: '华北 FDC', w: 0.5 },
+    { x: 0.89, name: '华中 FDC', w: 0.5 },
+  ];
+  ctx.strokeStyle = '#1E2C44'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, y + h - .5); ctx.lineTo(W, y + h - .5); ctx.stroke();
+
+  ctx.strokeStyle = '#2B3E5C'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, y + 44); ctx.lineTo(W - 40, y + 44); ctx.stroke();
+
+  nodes.forEach((n, i) => {
+    const nx = 40 + (W - 80) * n.x;
+    const dw = 26 * n.w;
+    ctx.fillStyle = i === 0 ? '#0F3B36' : '#12233A';
+    ctx.strokeStyle = i === 0 ? '#2DD4BF' : '#2B3E5C';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(nx - dw/2, y + 34, dw, 20, 5); ctx.fill(); ctx.stroke();
+    txt(n.name, nx, y + 26, 10, '#8FA3C0', 'center', 600);
+    if (state.res){
+      const load = Math.min(1, state.res.bks[Math.min(CFG.N - 1, Math.floor(state.simMin / CFG.BUCKET))].backlog / 400);
+      ctx.fillStyle = '#1B2C44'; ctx.fillRect(nx - 18, y + 58, 36, 3);
+      ctx.fillStyle = i === 0 ? '#2DD4BF' : '#3B82F6'; ctx.fillRect(nx - 18, y + 58, 36 * (0.25 + load * 0.75), 3);
+    }
+  });
+  txt('仓网 · 1 中心仓 + 3 前置仓', 16, y + h - 8, 10, '#5C6F8C');
+  txt(`此刻入库 ${Math.round((state.res ? state.res.total : 0) / CFG.N)} 单 / 5 分钟`, W - 16, y + h - 8, 10, '#5C6F8C', 'right');
+}
+
+function drawFloor(y, h){
+  const headH = 26, stationH = 56;
+  const fy = y + headH, floorH = h - stationH - headH - 12;
+  const back = state.res ? state.res.bks[Math.min(CFG.N - 1, Math.floor(state.simMin / CFG.BUCKET))].backlog : 0;
+  txt(`订单池积压 ${Math.round(back)} 单`, 16, y + 16, 12, back > 400 ? '#F59E0B' : '#E6EDF8', 'left', 700);
+  const done = state.res ? Math.round((state.simMin / 720) * state.res.total) : 0;
+  txt(`仓库俯视 · 6 个拣选站 · 已出库 ${done} 单`, W - 16, y + 16, 11, '#5C6F8C', 'right');
+
+  const zones = [
+    { name: 'A 区 · 热销 ABC', fill: '#123B35', line: '#1F6B5E' },
+    { name: 'B 区 · 常销', fill: '#13263F', line: '#24405F' },
+    { name: 'C 区 · 长尾', fill: '#1B1C3A', line: '#333a66' },
+  ];
+  const zw = W - 32, zH = (floorH - 20) / 3;
+  zones.forEach((z, zi) => {
+    const zy = fy + zi * (zH + 10);
+    ctx.fillStyle = z.fill; ctx.strokeStyle = z.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(16, zy, zw, zH, 6); ctx.fill();
+    txt(z.name, 24, zy + 14, 10, '#8FA3C0', 'left', 600);
+    const cols = 12, rows = 2, gap = 6;
+    const cw = (zw - 16 - (cols - 1) * gap) / cols;
+    const rh = (zH - 24 - (rows - 1) * gap) / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){
+      ctx.fillStyle = z.fill; ctx.strokeStyle = z.line;
+      ctx.beginPath(); ctx.roundRect(24 + c * (cw + gap), zy + 20 + r * (rh + gap), cw, rh, 3);
+      ctx.fill(); ctx.stroke();
+    }
+    if (zi === 0){
+      const n = state.res ? Math.min(14, Math.round(back / 40) + 3) : 3;
+      for (let k = 0; k < n; k++){
+        const px = 24 + ((k * 97) % Math.max(1, zw - 40));
+        const py = zy + 20 + ((k * 53) % Math.max(1, zH - 40));
+        ctx.fillStyle = k % 3 ? '#F59E0B' : '#2DD4BF';
+        ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill();
+      }
+    }
+  });
+
+  const sy = y + h - stationH;
+  const sw = (W - 32 - 5 * 8) / 6;
+  const fill = state.res ? Math.min(1, back / 600) : 0.15;
+  for (let i = 0; i < 6; i++){
+    const sx = 16 + i * (sw + 8);
+    ctx.fillStyle = '#101B2E'; ctx.strokeStyle = '#1E2C44';
+    ctx.beginPath(); ctx.roundRect(sx, sy, sw, stationH - 10, 6); ctx.fill(); ctx.stroke();
+    txt(`拣选站 ${i + 1}`, sx + sw/2, sy + 20, 10, '#8FA3C0', 'center');
+    ctx.fillStyle = '#1B2C44'; ctx.fillRect(sx + 10, sy + 30, sw - 20, 4);
+    ctx.fillStyle = i === 5 ? '#F59E0B' : '#2DD4BF';
+    ctx.fillRect(sx + 10, sy + 30, (sw - 20) * fill, 4);
+  }
+  txt(`出库 / 装车 ${done} 单已发`, W - 16, sy - 6, 10, '#F59E0B', 'right', 600);
+}
+
+function drawChart(y, h){
+  const padL = 46, padR = 54, padT = 20, padB = 18;
+  const cx = 16 + padL, cw = W - 32 - padL - padR, ch = h - padT - padB;
+  const bks = state.res ? state.res.bks : [];
+  const upto = Math.max(1, Math.min(bks.length, Math.floor(state.simMin / CFG.BUCKET) + 1));
+  const maxBack = Math.max(10, ...bks.slice(0, upto).map(b => b.backlog));
+  const capV = bks.length ? bks[Math.min(bks.length - 1, upto - 1)].cap : 0;
+  const maxY = Math.max(maxBack, capV * 1.6, 10) * 1.12;
+  const X = i => cx + (i / (CFG.N - 1)) * cw;
+  const Y = v => y + padT + ch * (1 - v / maxY);
+
+  ctx.strokeStyle = '#16243A'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++){ const gy = y + padT + (ch * i) / 4; ctx.beginPath(); ctx.moveTo(cx, gy); ctx.lineTo(cx + cw, gy); ctx.stroke(); }
+
+  if (bks.length){
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+    for (let i = 0; i < upto; i++) ctx.lineTo(X(i), Y(bks[i].backlog));
+    ctx.lineTo(X(Math.max(0, upto - 1)), Y(0)); ctx.closePath();
+    const grd = ctx.createLinearGradient(0, y + padT, 0, y + padT + ch);
+    grd.addColorStop(0, 'rgba(45,212,191,.34)'); grd.addColorStop(1, 'rgba(45,212,191,0)');
+    ctx.fillStyle = grd; ctx.fill();
+    ctx.beginPath();
+    for (let i = 0; i < upto; i++) i ? ctx.lineTo(X(i), Y(bks[i].backlog)) : ctx.moveTo(X(0), Y(bks[0].backlog));
+    ctx.strokeStyle = '#2DD4BF'; ctx.lineWidth = 2; ctx.stroke();
+
+    const last = bks[upto - 1];
+    ctx.fillStyle = '#2DD4BF'; ctx.beginPath(); ctx.arc(X(upto - 1), Y(last.backlog), 3, 0, 7); ctx.fill();
+    txt(`峰值 ${state.res.k.peakB}`, X(upto - 1) + 8, Y(last.backlog) + 4, 10, '#2DD4BF', 'left', 700);
+  }
+
+  const capBucket = bks.length ? bks[0].cap : 0;
+  if (capBucket){
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, Y(capBucket)); ctx.lineTo(cx + cw, Y(capBucket)); ctx.stroke();
+    ctx.setLineDash([]);
+    txt(`产能线 ${Math.round(capBucket)} 单 / 5 分`, cx + cw, Y(capBucket) - 6, 9, '#F59E0B', 'right');
+  }
+
+  txt(`${Math.round(maxY)}`, cx - 8, y + padT + 8, 9, '#5C6F8C', 'right');
+  txt('0', cx - 8, y + padT + ch, 9, '#5C6F8C', 'right');
+  for (let i = 0; i <= 4; i++){
+    const hh = 9 + i * 3;
+    txt(`${String(hh).padStart(2,'0')}:00`, cx + (cw * i) / 4, y + h - 4, 9, '#5C6F8C', i === 0 ? 'left' : i === 4 ? 'right' : 'center');
+  }
+  txt('订单池积压（单）', 16, y + 12, 9, '#5C6F8C');
+}
+
+function draw(){
+  if (!state.ai) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0A1020'; ctx.fillRect(0, 0, W, H);
+  const floorH = H - NET_H - CHART_H;
+  drawNetwork(0, NET_H);
+  drawFloor(NET_H, floorH);
+  drawChart(H - CHART_H, CHART_H);
+}
+
+/* ---------- 主循环 ---------- */
+function recompute(){
+  state.res = simulate({ scen: state.scen, orders: state.orders, peak: state.peak, agv: state.agv, pol: state.pol });
+  document.getElementById('polCount').textContent = POLS.filter(p => state.pol[p.k]).length + '/5';
+  renderKPI(); renderLayers(); renderSpec(); renderLog(); draw();
+}
+
+let last = 0;
+function loop(ts){
+  if (!last) last = ts;
+  const dt = (ts - last) / 1000; last = ts;
+  if (state.playing){
+    state.simMin += dt * 22;
+    if (state.simMin >= 720){ state.simMin = 720; state.playing = false; document.getElementById('playBtn').textContent = '▶ 重新运行'; }
+    renderLog(); draw();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 交互 ---------- */
+const $ = id => document.getElementById(id);
+
+function buildUI(){
+  $('scenBox').innerHTML = SCENS.map(s => `<button data-scen="${s.k}" class="${s.k === state.scen ? 'on' : ''}">${s.name}<small>${s.sub}</small></button>`).join('');
+  $('polBox').innerHTML = POLS.map(p => `
+    <div class="pol ${state.pol[p.k] ? 'on' : ''}" data-pol="${p.k}">
+      <div class="txt"><b>${p.name}</b><small class="st">${state.pol[p.k] ? p.ai : p.rule}</small></div>
+      <div class="switch"></div>
+    </div>`).join('');
+  [...document.querySelectorAll('#scenBox button')].forEach(b => b.onclick = () => {
+    state.scen = b.dataset.scen;
+    [...document.querySelectorAll('#scenBox button')].forEach(x => x.classList.toggle('on', x.dataset.scen === state.scen));
+    state.simMin = 0; recompute();
+  });
+  [...document.querySelectorAll('.pol')].forEach(el => el.onclick = () => {
+    const k = el.dataset.pol;
+    state.pol[k] = !state.pol[k];
+    el.classList.toggle('on', state.pol[k]);
+    const p = POLS.find(x => x.k === k);
+    el.querySelector('.st').textContent = state.pol[k] ? p.ai : p.rule;
+    recompute();
+  });
+}
+
+$('orders').oninput = e => { state.orders = +e.target.value; $('vOrders').textContent = state.orders + ' 单/时'; recompute(); };
+$('peak').oninput = e => { state.peak = +e.target.value; $('vPeak').textContent = state.peak.toFixed(1) + ' 倍'; recompute(); };
+$('agv').oninput = e => { state.agv = +e.target.value; $('vAgv').textContent = state.agv + ' 台'; recompute(); };
+$('playBtn').onclick = () => {
+  if (state.simMin >= 720) state.simMin = 0;
+  state.playing = !state.playing;
+  $('playBtn').textContent = state.playing ? '⏸ 暂停' : '▶ 继续';
+  renderLog(); draw();
+};
+$('resetBtn').onclick = () => {
+  state.simMin = 0; state.playing = false;
+  $('playBtn').textContent = '▶ 运行 12 小时';
+  renderLog(); draw();
+};
+
+/* URL：?scen=spike&pol=10101&orders=&peak=&agv=&t=720&auto=0&selftest=1 */
+(function init(){
+  const q = new URLSearchParams(location.search);
+  const sc = q.get('scen');
+  if (SCENS.some(s => s.k === sc)) state.scen = sc;
+  const pol = q.get('pol');
+  if (pol && pol.length === 5) POLS.forEach((p, i) => { state.pol[p.k] = pol[i] === '1'; });
+  if (q.get('orders')){ state.orders = +q.get('orders'); $('orders').value = state.orders; $('vOrders').textContent = state.orders + ' 单/时'; }
+  if (q.get('peak')){ state.peak = +q.get('peak'); $('peak').value = state.peak; $('vPeak').textContent = state.peak.toFixed(1) + ' 倍'; }
+  if (q.get('agv')){ state.agv = +q.get('agv'); $('agv').value = state.agv; $('vAgv').textContent = state.agv + ' 台'; }
+
+  buildUI();
+  state.simMin = q.get('t') ? Math.min(720, +q.get('t')) : 0;
+  state.ai = true;
+
+  fit();
+  recompute();
+  if (q.get('auto') !== '0'){ state.playing = true; $('playBtn').textContent = '⏸ 暂停'; }
+  requestAnimationFrame(loop);
+})();
+
+window.addEventListener('resize', () => { fit(); draw(); });
+
+/* 自检：?selftest=1 把 4 情景 × 全开/全关 的结果写进标题 */
+if (location.search.includes('selftest=1')){
+  const out = {};
+  const modes = [{ tag:'none', on:[] }, ...POLS.map(p => ({ tag:p.k, on:[p.k] })), { tag:'all', on:POLS.map(p=>p.k) }];
+  for (const s of SCENS) for (const m of modes){
+    const pol = {}; for (const p of POLS) pol[p.k] = m.on.includes(p.k);
+    const r = simulate({ scen: s.k, orders: 480, peak: 1.2, agv: 18, pol });
+    out[`${s.k}_${m.tag}`] = { onTime: r.k.onTime, pool: r.k.pool, stock: r.k.stock, turn: r.k.turnover,
+      util: r.k.util, jam: r.k.jam, relief: r.k.relief, peak: r.k.peakB, cap: r.k.cap };
+  }
+  document.title = 'SELFTEST ' + JSON.stringify(out);
+}
+</script>
+</body>
+</html>
